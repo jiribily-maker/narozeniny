@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>Narozeniny Vivi</title>
+<style>
+body {
+  margin:0;
+  text-align:center;
+  background:#222;
+  color:white;
+  font-family:sans-serif;
+  overflow:hidden;
+}
+
+/* start tlačítko container */
+#startContainer {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  width:100vw;
+}
+
+#startBtn {
+  padding:1em 2em;
+  font-size:4vw;
+  max-width:200px;
+  max-height:80px;
+  cursor:pointer;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(45deg,#ff6699,#ffcc33);
+  color:#222;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+  transition:all 0.3s;
+}
+#startBtn:hover {
+  transform:scale(1.1);
+  box-shadow:0 8px 20px rgba(0,0,0,0.4);
+}
+
+.stage {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3vh;
+  position:relative;
+  visibility:hidden; /* skryto na začátku */
+}
+
+#countdown {
+  font-size: 10vw;
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  transition: transform 0.3s, color 0.3s, top 0.5s, opacity 0.5s;
+  z-index:10;
+  display:none; /* skryto na začátku */
+}
+
+.row {
+  display:flex;
+  justify-content:center;
+  gap:5vw;
+}
+
+.char p {
+  margin-top:1vh;
+  font-weight:bold;
+  font-size:2vw;
+}
+
+.cake img {
+  width:20vw;
+  margin:2vh 0;
+}
+
+/* menší zařízení */
+@media (max-width:600px){
+  #countdown { font-size:20vw; }
+  .char p { font-size:3vw; }
+  .cake img { width:40vw; }
+  .row { gap:10vw; }
+  #startBtn { font-size:5vw; }
+}
+
+/* konfety */
+.confetti {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:20;
+}
+.confetti-piece {
+  position:absolute;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  opacity:1;
+  animation:fly 3s forwards;
+}
+
+@keyframes fly {
+  0% { transform:translate(0,0) rotate(0deg); opacity:1; }
+  40% { transform:translate(var(--x), var(--y)) rotate(360deg); opacity:1; }
+  100% { transform:translate(calc(var(--x)/2), 100vh) rotate(720deg); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<div id="startContainer">
+  <button id="startBtn">Start</button>
+</div>
+
+<div class="stage" id="stage">
+  <div id="countdown">3</div>
+
+  <div class="row">
+    <div class="char"><img id="nela" src="nela_down.png" /><p>Nela</p></div>
+    <div class="char"><img id="veru" src="veru_down.png" /><p>Veru</p></div>
+    <div class="char"><img id="dia" src="dia_down.png" /><p>Dia</p></div>
+  </div>
+
+  <div class="cake"><img id="cake" src="cake_off.png"/></div>
+
+  <div class="row">
+    <div class="char"><img id="vivi" src="vivi_down.png" /><p>Vivi</p></div>
+    <div class="char"><img id="jirka" src="jirka_down.png" /><p>Jirka</p></div>
+  </div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+<audio id="trumpet" src="https://actions.google.com/sounds/v1/alarms/party_horn.ogg"></audio>
+
+<script>
+const countdownEl = document.getElementById("countdown");
+const trumpet = document.getElementById("trumpet");
+const confettiEl = document.getElementById("confetti");
+const chars = ['nela','veru','dia','vivi','jirka'];
+const colors = ["#ff4444","#44ff44","#4444ff","#ffff44","#ff44ff"];
+let count = 3;
+
+function spawnConfetti(){
+  for(let i=0;i<50;i++){
+    const piece = document.createElement('div');
+    piece.classList.add('confetti-piece');
+    piece.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+
+    // rozlet do stran a nahoru
+    const x = (Math.random()*2-1)*200;
+    const y = - (100 + Math.random()*150);
+
+    piece.style.setProperty('--x', x+'px');
+    piece.style.setProperty('--y', y+'px');
+
+    piece.style.width = piece.style.height = (4 + Math.random()*4) + 'px';
+    piece.style.left = (50 + Math.random()*5 - 2.5) + 'vw';
+    confettiEl.appendChild(piece);
+    setTimeout(()=>piece.remove(),3500);
+  }
+}
+
+function startCountdown(){
+  document.getElementById('startContainer').style.display='none';
+  document.getElementById('stage').style.visibility='visible';
+  countdownEl.style.display='block';
+
+  const interval = setInterval(() => {
+    countdownEl.textContent = count;
+    countdownEl.style.transform = "translateX(-50%) scale(1.5)";
+    countdownEl.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+    setTimeout(()=>{
+      countdownEl.style.transform="translateX(-50%) scale(1)";
+      countdownEl.style.top = "-10vh";
+      countdownEl.style.opacity = "0";
+    }, 300);
+
+    setTimeout(()=>{
+      countdownEl.style.top="0";
+      countdownEl.style.opacity="1";
+    }, 800);
+
+    count--;
+    if(count < 0){
+      clearInterval(interval);
+      countdownEl.style.display="none";
+
+      // postavy ruce nahoře
+      chars.forEach(id=>{
+        document.getElementById(id).src = id + "_up.png";
+      });
+
+      // dort zapálit
+      document.getElementById("cake").src = "cake_on.png";
+
+      // spustit zvuk
+      trumpet.play();
+
+      // konfety
+      spawnConfetti();
+    }
+  }, 1000);
+}
+
+document.getElementById('startBtn').addEventListener('click', startCountdown);
+</script>
+
+</body>
+</html>
